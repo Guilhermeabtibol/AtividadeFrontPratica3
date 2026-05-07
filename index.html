@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Formulário Interativo - Validação em Tempo Real</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Container principal com card */
+        .form-container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 560px;
+            padding: 2rem 2rem 2.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .form-container:hover {
+            transform: scale(1.01);
+        }
+
+        /* Título */
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #4a5568, #2d3748);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            border-bottom: 2px solid #e9eef3;
+            display: inline-block;
+            width: 100%;
+            padding-bottom: 0.75rem;
+        }
+
+        /* Grupo de campos */
+        .input-group {
+            margin-bottom: 1.75rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e66;
+            font-size: 0.9rem;
+            letter-spacing: -0.2px;
+        }
+
+        .required-star {
+            color: #e53e3e;
+            margin-left: 4px;
+            font-size: 1.1rem;
+            vertical-align: middle;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            background-color: white;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            outline: none;
+            color: #1a202c;
+        }
+
+        /* Estados de foco */
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Estados de validação visual */
+        input.valid {
+            border-color: #48bb78;
+            background: #f0fff4;
+            padding-right: 2.2rem;
+        }
+
+        input.invalid {
+            border-color: #f56565;
+            background: #fff5f5;
+            padding-right: 2.2rem;
+        }
+
+        /* Ícones de feedback */
+        .input-status {
+            position: absolute;
+            right: 12px;
+            top: 44px;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        /* Mensagens de erro */
+        .error-message {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #c53030;
+            background: #fed7d7;
+            padding: 0.5rem 0.85rem;
+            border-radius: 0.8rem;
+            animation: fadeSlideDown 0.25s ease-out;
+        }
+
+        .error-message::before {
+            content: "⚠️";
+            font-size: 0.9rem;
+        }
+
+        /* Mensagem de sucesso global */
+        .success-message {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 0.9rem;
+            border-radius: 1rem;
+            margin-top: 1.2rem;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-left: 5px solid #38a169;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        /* Botão de envio */
+        button {
+            width: 100%;
+            background: linear-gradient(95deg, #5a67d8, #7f53ac);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 5px 12px rgba(90, 103, 216, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(95deg, #4c51bf, #6b46a0);
+            box-shadow: 0 12px 20px -8px rgba(90, 103, 216, 0.5);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Acessibilidade - focus visível */
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #4a5568;
+            outline-offset: 2px;
+        }
+
+        /* animações */
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Esconder elementos dinâmicos */
+        .hidden {
+            display: none;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            button {
+                padding: 0.8rem;
+            }
+        }
+
+        /* Estilo para o campo quando mensagem ativa não precisar duplicar espaço */
+        .error-message[role="alert"] {
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>📋 Formulário Interativo</h1>
+        <div class="subtitle">Preencha os dados corretamente</div>
+
+        <form id="interactiveForm" novalidate>
+            <!-- Campo Nome Completo -->
+            <div class="input-group" id="nameGroup">
+                <label for="fullname">
+                    Nome completo <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="fullname" 
+                    name="fullname" 
+                    placeholder="Ex: Ana Maria Silva"
+                    autocomplete="name"
+                    aria-required="true"
+                    aria-describedby="nameError"
+                >
+                <span class="input-status" id="nameStatusIcon" aria-hidden="true"></span>
+                <div id="nameError" class="error-message hidden" role="alert"></div>
+            </div>
+
+            <!-- Campo E-mail -->
+            <div class="input-group" id="emailGroup">
+                <label for="email">
+                    E-mail <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="seuemail@exemplo.com"
+                    autocomplete="email"
+                    aria-required="true"
+                    aria-describedby="emailError"
+                >
+                <span class="input-status" id="emailStatusIcon" aria-hidden="true"></span>
+                <div id="emailError" class="error-message hidden" role="alert"></div>
+            </div>
+
+            <!-- Botão de envio + feedback global -->
+            <button type="submit" id="submitBtn">
+                ✉️ Enviar formulário
+            </button>
+        </form>
+
+        <!-- Área de feedback global de sucesso (aparece apenas quando tudo ok) -->
+        <div id="globalFeedback" class="success-message hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+        // Seletores DOM - ES6+
+        const form = document.getElementById('interactiveForm');
+        const nameInput = document.getElementById('fullname');
+        const emailInput = document.getElementById('email');
+        const nameErrorDiv = document.getElementById('nameError');
+        const emailErrorDiv = document.getElementById('emailError');
+        const nameStatusIcon = document.getElementById('nameStatusIcon');
+        const emailStatusIcon = document.getElementById('emailStatusIcon');
+        const globalFeedback = document.getElementById('globalFeedback');
+
+        // Função auxiliar para validar nome (não vazio e ao menos dois caracteres, removendo espaços extras)
+        const validateName = (nameValue) => {
+            const trimmed = nameValue.trim();
+            if (trimmed === '') {
+                return { isValid: false, message: '⚠️ O nome completo é obrigatório.' };
+            }
+            if (trimmed.length < 3) {
+                return { isValid: false, message: '📛 O nome deve ter pelo menos 3 caracteres.' };
+            }
+            // Verifica se contém pelo menos duas "palavras" para ser completo (opcional mas melhora semântica)
+            const words = trimmed.split(/\s+/);
+            if (words.length < 2) {
+                return { isValid: false, message: '📇 Informe o nome e sobrenome (nome completo).' };
+            }
+            // Valida caracteres especiais excessivos? apenas permitimos letras, espaços, acentos
+            const regexBasic = /^[A-Za-zÀ-ÖØ-öø-ÿ\s'-]+$/;
+            if (!regexBasic.test(trimmed)) {
+                return { isValid: false, message: '🔤 Use apenas letras, espaços, apóstrofos ou hífens.' };
+            }
+            return { isValid: true, message: '' };
+        };
+
+        // Função para validar e-mail (formato robusto)
+        const validateEmail = (emailValue) => {
+            const trimmedEmail = emailValue.trim();
+            if (trimmedEmail === '') {
+                return { isValid: false, message: '📧 O e-mail é obrigatório.' };
+            }
+            // Regex padrão para emails segundo especificação HTML5 melhorada
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailRegex.test(trimmedEmail)) {
+                return { isValid: false, message: '✉️ E-mail inválido. Exemplo: nome@dominio.com' };
+            }
+            // Evitar domínios obviamente incompletos (validação extra)
+            const domainPart = trimmedEmail.split('@')[1];
+            if (!domainPart || domainPart.includes('..') || domainPart.startsWith('.') || domainPart.endsWith('.')) {
+                return { isValid: false, message: '🌐 Domínio do e-mail parece inválido.' };
+            }
+            return { isValid: true, message: '' };
+        };
+
+        // Atualizar UI com feedback visual: ícones, classes, mensagens de erro
+        const updateNameUI = () => {
+            const nameValue = nameInput.value;
+            const { isValid, message } = validateName(nameValue);
+            
+            // Aplicar classes de validação visual (acessível)
+            if (nameValue.length === 0) {
+                // estado neutro sem validação ativa a menos que tenha perdido foco? 
+                // Mas para melhor UX, se o campo já foi interagido, mostramos
+                if (nameInput.classList.contains('invalid') || nameInput.classList.contains('valid')) {
+                    // se não há interação prévia podemos manter? vamos usar blurred como gatilho mas mantemos lógica simples
+                }
+                if (!nameInput.classList.contains('touched') && nameValue === '') {
+                    // ainda não tocou, não exibe erro, apenas esconder
+                    nameErrorDiv.classList.add('hidden');
+                    nameStatusIcon.textContent = '';
+                    nameInput.classList.remove('valid', 'invalid');
+                } else {
+                    // se já tocou e está vazio, mostrar inválido
+                    if (!isValid) {
+                        nameInput.classList.remove('valid');
+                        nameInput.classList.add('invalid');
+                        nameStatusIcon.textContent = '❌';
+                        nameErrorDiv.textContent = message;
+                        nameErrorDiv.classList.remove('hidden');
+                    } else {
+                        // raro mas quando vazio não será válido, logo cairá no else
+                    }
+                }
+                return;
+            }
+            
+            // Marcar campo como touched para validação consistente (primeira interação)
+            if (!nameInput.classList.contains('touched')) {
+                nameInput.classList.add('touched');
+            }
+            
+            if (isValid) {
+                nameInput.classList.remove('invalid');
+                nameInput.classList.add('valid');
+                nameStatusIcon.textContent = '✅';
+                nameErrorDiv.classList.add('hidden');
+                nameErrorDiv.textContent = '';
+                nameInput.setAttribute('aria-invalid', 'false');
+            } else {
+                nameInput.classList.remove('valid');
+                nameInput.classList.add('invalid');
+                nameStatusIcon.textContent = '❌';
+                nameErrorDiv.textContent = message;
+                nameErrorDiv.classList.remove('hidden');
+                nameInput.setAttribute('aria-invalid', 'true');
+            }
+        };
+
+        const updateEmailUI = () => {
+            const emailValue = emailInput.value;
+            const { isValid, message } = validateEmail(emailValue);
+            
+            if (!emailInput.classList.contains('touched') && emailValue === '') {
+                emailErrorDiv.classList.add('hidden');
+                emailStatusIcon.textContent = '';
+                emailInput.classList.remove('valid', 'invalid');
+                return;
+            }
+            
+            if (!emailInput.classList.contains('touched')) {
+                emailInput.classList.add('touched');
+            }
+            
+            if (isValid) {
+                emailInput.classList.remove('invalid');
+                emailInput.classList.add('valid');
+                emailStatusIcon.textContent = '✅';
+                emailErrorDiv.classList.add('hidden');
+                emailErrorDiv.textContent = '';
+                emailInput.setAttribute('aria-invalid', 'false');
+            } else {
+                emailInput.classList.remove('valid');
+                emailInput.classList.add('invalid');
+                emailStatusIcon.textContent = '❌';
+                emailErrorDiv.textContent = message;
+                emailErrorDiv.classList.remove('hidden');
+                emailInput.setAttribute('aria-invalid', 'true');
+            }
+        };
+
+        // Função que valida ambos e retorna se o form é globalmente válido
+        const isFormValid = () => {
+            const nameValid = validateName(nameInput.value).isValid;
+            const emailValid = validateEmail(emailInput.value).isValid;
+            return nameValid && emailValid;
+        };
+
+        // Função de envio com validação global + feedback contextual
+        const handleSubmit = (event) => {
+            event.preventDefault(); // evita reload da página
+            
+            // Garantir que todos os campos estão marcados como "touched" para exibir erros
+            if (!nameInput.classList.contains('touched')) nameInput.classList.add('touched');
+            if (!emailInput.classList.contains('touched')) emailInput.classList.add('touched');
+            
+            // Força atualização visual das validações (para mostrar erros caso campos estejam vazios)
+            updateNameUI();
+            updateEmailUI();
+            
+            const valid = isFormValid();
+            
+            if (valid) {
+                // Dados válidos, mostrar feedback de sucesso interativo e limpar mensagens globais antigas
+                const nomeCompleto = nameInput.value.trim();
+                const emailFormatado = emailInput.value.trim();
+                
+                // Mensagem de sucesso personalizada e feedback visual
+                globalFeedback.classList.remove('hidden');
+                globalFeedback.innerHTML = `✅ <strong>Formulário enviado com sucesso!</strong><br> Olá ${nomeCompleto}, confirmamos seu e-mail: ${emailFormatado}.`;
+                
+                // Opção de acessibilidade: anunciar para leitores de tela
+                globalFeedback.setAttribute('role', 'status');
+                
+                // Remover mensagem de sucesso após 5 segundos (boa prática)
+                setTimeout(() => {
+                    if (globalFeedback && !globalFeedback.classList.contains('hidden')) {
+                        globalFeedback.classList.add('hidden');
+                    }
+                }, 5000);
+                
+                // Opção extra: resetar status de "touched" não necessário, mas podemos opcionalmente limpar bordas? 
+                // mantém para manter a indicação que estava tudo ok
+                // Animação adicional no botão para simular envio
+                const btn = document.getElementById('submitBtn');
+                btn.style.transform = 'scale(0.98)';
+                setTimeout(() => { btn.style.transform = ''; }, 150);
+                
+                // Log no console (desenvolvimento)
+                console.log(`✅ Form enviado: Nome: ${nomeCompleto}, E-mail: ${emailFormatado}`);
+                
+                // Opcional: não resetamos o form para manter a experiência, mas poderia ser feito.
+                // Mas demo: o feedback de sucesso já é suficiente.
+            } else {
+                // Se houver erro, exibir foco no primeiro campo inválido
+                globalFeedback.classList.add('hidden');
+                // Scroll suave para o primeiro erro (acessibilidade e UX)
+                const firstInvalid = !validateName(nameInput.value).isValid ? nameInput : 
+                                    (!validateEmail(emailInput.value).isValid ? emailInput : null);
+                if (firstInvalid) {
+                    firstInvalid.focus({ preventScroll: false });
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                // Mensagem temporária de erro geral (não intrusiva, apenas contextual)
+                const tempError = document.createElement('div');
+                tempError.className = 'error-message';
+                tempError.style.marginTop = '0.5rem';
+                tempError.style.background = '#fed7d7';
+                tempError.innerHTML = '⚠️ Por favor, corrija os erros destacados antes de enviar.';
+                form.insertAdjacentElement('afterend', tempError);
+                setTimeout(() => {
+                    tempError.remove();
+                }, 3000);
+            }
+        };
+
+        // Eventos de entrada (input) para validação em tempo real e feedback dinâmico
+        nameInput.addEventListener('input', () => {
+            updateNameUI();
+            if (globalFeedback && !globalFeedback.classList.contains('hidden')) {
+                globalFeedback.classList.add('hidden');
+            }
+        });
+        
+        emailInput.addEventListener('input', () => {
+            updateEmailUI();
+            if (globalFeedback && !globalFeedback.classList.contains('hidden')) {
+                globalFeedback.classList.add('hidden');
+            }
+        });
+        
+        // Marcar campo como touched no blur para validação correta quando sair do campo
+        nameInput.addEventListener('blur', () => {
+            if (!nameInput.classList.contains('touched')) nameInput.classList.add('touched');
+            updateNameUI();
+        });
+        
+        emailInput.addEventListener('blur', () => {
+            if (!emailInput.classList.contains('touched')) emailInput.classList.add('touched');
+            updateEmailUI();
+        });
+        
+        // Evento de submit do form
+        form.addEventListener('submit', handleSubmit);
+        
+        // Opção extra: limpar feedback de sucesso ao iniciar nova digitação
+        const resetGlobalFeedback = () => {
+            if (!globalFeedback.classList.contains('hidden')) {
+                globalFeedback.classList.add('hidden');
+            }
+        };
+        
+        nameInput.addEventListener('focus', resetGlobalFeedback);
+        emailInput.addEventListener('focus', resetGlobalFeedback);
+        
+        // Inicialização: acessibilidade e garantir que mensagens comecem ocultas
+        // e sem classes inválidas incorretas
+        const initializeForm = () => {
+            nameInput.classList.remove('valid', 'invalid', 'touched');
+            emailInput.classList.remove('valid', 'invalid', 'touched');
+            nameErrorDiv.classList.add('hidden');
+            emailErrorDiv.classList.add('hidden');
+            nameStatusIcon.textContent = '';
+            emailStatusIcon.textContent = '';
+            globalFeedback.classList.add('hidden');
+            nameInput.setAttribute('aria-invalid', 'false');
+            emailInput.setAttribute('aria-invalid', 'false');
+        };
+        
+        initializeForm();
+        
+        // Pequeno helper: validação assíncrona estilo ES6 (demonstração de promise não necessária mas elegante)
+        const showDemoHint = () => {
+            // Apenas para demonstrar conceito ES6+: template strings e arrow functions já usadas
+            console.log(`🎯 Formulário interativo carregado - Versão com Acessibilidade e UX`);
+        };
+        showDemoHint();
+    </script>
+</body>
+</html>
